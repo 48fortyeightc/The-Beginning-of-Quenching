@@ -1,0 +1,380 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON FLOWERS - 交互体验</title>
+    <link rel="stylesheet" href="site.css">
+    <style>
+        :root {
+            --font-cjk: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+            --font-title: "Cinzel", "Times New Roman", serif;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #010101;
+            font-family: var(--font-cjk);
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+
+        /* 引导点样式 */
+        #guide-point {
+            position: absolute;
+            bottom: 12%;
+            right: 12%;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #ffd700 0%, #d4af37 50%, transparent 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 0 15px #d4af37;
+            animation: breath 2s infinite ease-in-out;
+            transition: opacity 0.5s ease;
+            touch-action: manipulation;
+        }
+
+        @keyframes breath {
+            0%, 100% { transform: scale(1); opacity: 0.4; box-shadow: 0 0 10px #d4af37; }
+            50% { transform: scale(1.5); opacity: 0.9; box-shadow: 0 0 30px #ffd700; }
+        }
+
+        #guide-point::after {
+            content: "TAP TO IGNITE";
+            position: absolute;
+            top: -30px;
+            right: -20px;
+            font-family: var(--font-title);
+            color: #d4af37;
+            font-size: 10px;
+            white-space: nowrap;
+            letter-spacing: 2px;
+            opacity: 0.6;
+            user-select: none;
+        }
+
+        /* 文字入场动画容器 */
+        .content-container {
+            position: absolute;
+            top: 50%;
+            left: 8%;
+            transform: translateY(-50%);
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            visibility: hidden;
+        }
+
+        .content-container.active {
+            visibility: visible;
+        }
+
+        /* 标题入场动画 */
+        .content-container h1 {
+            font-family: var(--font-title);
+            font-size: 44px;
+            font-weight: 400;
+            margin: 0;
+            letter-spacing: 20px;
+            color: #d4af37;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            line-height: 1.2;
+            opacity: 0;
+            filter: blur(10px);
+            transition: all 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .active h1 {
+            opacity: 1;
+            filter: blur(0px);
+            letter-spacing: 8px;
+        }
+
+        .content-container .sub-title {
+            font-size: 12px;
+            letter-spacing: 10px;
+            margin-top: 8px;
+            color: rgba(212, 175, 55, 0.5);
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 1s ease 0.4s;
+        }
+
+        .active .sub-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .culture-description {
+            margin-top: 30px;
+            max-width: 280px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .culture-description p {
+            font-size: 14px;
+            line-height: 1.8;
+            font-weight: 200;
+            letter-spacing: 1px;
+            margin: 0;
+            border-left: 1px solid rgba(212, 175, 55, 0.3);
+            padding-left: 15px;
+            opacity: 0;
+            transition: all 1.5s ease 0.8s;
+        }
+
+        .active .culture-description p {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-nav" role="banner">
+        <div class="site-nav__inner">
+            <a class="brand" href="index.html" aria-label="返回首页">
+                <span class="brand__title">IRON FLOWERS</span>
+                <span class="brand__subtitle">打铁花 · 展陈</span>
+            </a>
+            <nav aria-label="主导航">
+                <ul class="site-nav__links">
+                    <li><a href="index.html" aria-current="page">首页</a></li>
+                    <li><a href="guide.html">导览</a></li>
+                    <li><a href="history.html">工艺流程</a></li>
+                    <li><a href="craftsmen.html">匠人铁花树</a></li>
+                    <li><a href="open.html">开放场景</a></li>
+                    <li><a href="share.html">分享</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div id="guide-point" role="button" tabindex="0" aria-label="点按开始"></div>
+
+    <div class="content-container" id="ui-container" aria-hidden="true">
+        <h1>
+            <span>IRON</span><br>
+            <span>FLOWERS</span>
+        </h1>
+        <div class="sub-title">Intangible Heritage</div>
+        <div class="culture-description">
+            <p>
+                千年匠心，铁水流萤。<br>
+                造就独属于东方大地的极致浪漫。
+            </p>
+        </div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const guidePoint = document.getElementById('guide-point');
+        const uiContainer = document.getElementById('ui-container');
+
+        let width, height;
+        let particles = [];
+        let isStarted = false;
+        let isBursting = false;
+
+        const config = {
+            gravity: 0.09,
+            friction: 0.985,
+            mainCount: 900,
+            waitThreshold: 10,
+            initialDelay: 1200
+        };
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', init);
+        init();
+
+        // 交互触发逻辑
+        function startShow() {
+            if (isStarted) return;
+            isStarted = true;
+
+            // 隐藏引导点并显示文字
+            guidePoint.style.opacity = '0';
+            setTimeout(() => guidePoint.remove(), 500);
+            uiContainer.classList.add('active');
+            uiContainer.setAttribute('aria-hidden', 'false');
+
+            // 触发第一次绽放
+            triggerBurst();
+        }
+
+        guidePoint.addEventListener('click', startShow);
+        guidePoint.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            startShow();
+        });
+        guidePoint.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                startShow();
+            }
+        });
+
+        function getIronColor(life) {
+            if (life > 0.85) return { h: 52, s: 30, l: 95 };
+            if (life > 0.4) return { h: 48, s: 100, l: 65 + (life * 15) };
+            return { h: 20 + (life * 40), s: 100, l: 35 + (life * 45) };
+        }
+
+        class TinySpark {
+            constructor(x, y, vx, vy, lifeScale = 1, isStatic = false) {
+                this.x = x;
+                this.y = y;
+                const speedScale = isStatic ? 0.2 : 0.4;
+                this.vx = vx * speedScale + (Math.random() - 0.5) * (isStatic ? 1.5 : 2.5);
+                this.vy = vy * speedScale + (Math.random() - 0.5) * (isStatic ? 1.5 : 2.5);
+                this.size = Math.random() * 0.8 + 0.2;
+                this.life = 1.0;
+                this.decay = (Math.random() * 0.025 + 0.015) / lifeScale;
+            }
+            update() {
+                this.vx *= 0.95;
+                this.vy *= 0.95;
+                this.vy += config.gravity * 0.4;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= this.decay;
+            }
+            draw() {
+                if (this.life <= 0) return;
+                const color = getIronColor(this.life * 0.7);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${color.h}, ${color.s}%, ${color.l}%, ${this.life})`;
+                ctx.fill();
+            }
+        }
+
+        class IronParticle {
+            constructor(x, y, isBig = false) {
+                this.x = x + (Math.random() - 0.5) * 100;
+                this.y = y + (Math.random() - 0.5) * 60;
+
+                const angle = (Math.random() * Math.PI * 0.65) - (Math.PI * 1.0);
+                const speed = Math.random() * (isBig ? 17 : 12) + (Math.random() > 0.3 ? 5 : 1);
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+
+                this.size = isBig ? (Math.random() * 1.8 + 1.2) : (Math.random() * 0.8 + 0.3);
+                this.life = 1.0;
+                this.decay = Math.random() * 0.0035 + 0.002;
+            }
+            update() {
+                this.vx *= config.friction;
+                this.vy *= config.friction;
+                this.vy += config.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= this.decay;
+
+                if (this.life > 0.4 && Math.random() > 0.65) {
+                    particles.push(new TinySpark(this.x, this.y, this.vx, this.vy, 1.1));
+                }
+            }
+            draw() {
+                if (this.life <= 0) return;
+                const color = getIronColor(this.life);
+
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                const tx = this.x - this.vx * 4;
+                const ty = this.y - this.vy * 4;
+                ctx.lineTo(tx, ty);
+
+                const grad = ctx.createLinearGradient(this.x, this.y, tx, ty);
+                grad.addColorStop(0, `hsla(${color.h}, ${color.s}%, ${color.l}%, ${this.life})`);
+                grad.addColorStop(1, `hsla(${color.h}, ${color.s}%, 20%, 0)`);
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = this.size;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                if (this.life > 0.3) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size * 0.7, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${color.h}, 20%, 95%, ${this.life})`;
+                    ctx.fill();
+                }
+            }
+        }
+
+        function triggerBurst() {
+            if (isBursting) return;
+            isBursting = true;
+
+            const ox = width * 0.88;
+            const oy = height * 0.88;
+
+            for (let i = 0; i < config.mainCount; i++) {
+                particles.push(new IronParticle(ox, oy, Math.random() > 0.88));
+            }
+
+            for (let i = 0; i < 250; i++) {
+                particles.push(new TinySpark(
+                    ox + (Math.random() - 0.5) * 120,
+                    oy + (Math.random() - 0.5) * 100,
+                    0,
+                    0,
+                    0.7,
+                    true
+                ));
+            }
+        }
+
+        let cooldownTimeout = null;
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+            ctx.fillRect(0, 0, width, height);
+
+            if (!isStarted) {
+                requestAnimationFrame(animate);
+                return;
+            }
+
+            if (particles.length < config.waitThreshold && isBursting && !cooldownTimeout) {
+                isBursting = false;
+                cooldownTimeout = setTimeout(() => {
+                    triggerBurst();
+                    cooldownTimeout = null;
+                }, config.initialDelay);
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.life <= 0 || p.y > height + 20) particles.splice(i, 1);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,260 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON FLOWERS - 分享</title>
+    <link rel="stylesheet" href="site.css">
+    <style>
+        .share-shell{
+            margin-top:28px;
+            border-radius:18px;
+            border:1px solid rgba(212,175,55,.18);
+            padding:22px;
+            background:
+                radial-gradient(140% 120% at 10% 0%, rgba(255,106,0,.12), transparent 55%),
+                linear-gradient(180deg, rgba(18,18,18,.82), rgba(8,8,8,.65));
+            box-shadow:0 24px 75px rgba(0,0,0,.45);
+        }
+        .share-grid{
+            display:grid;
+            grid-template-columns:1.1fr .9fr;
+            gap:18px;
+        }
+        .qr-box{
+            border-radius:16px;
+            border:1px dashed rgba(212,175,55,.28);
+            min-height:280px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            flex-direction:column;
+            gap:12px;
+            color:var(--text-2);
+            letter-spacing:1px;
+            background:rgba(0,0,0,.35);
+        }
+        #qr-img{
+            width:220px;
+            height:220px;
+            object-fit:contain;
+            border-radius:12px;
+            background:#fff;
+        }
+        .share-actions{
+            display:flex;
+            flex-direction:column;
+            gap:12px;
+        }
+        .control-card{
+            border-radius:14px;
+            border:1px solid rgba(212,175,55,.14);
+            background:rgba(10,10,10,.6);
+            padding:14px;
+        }
+        .control-card h2{
+            margin:0 0 10px 0;
+            font-family:var(--font-title);
+            font-size:12px;
+            letter-spacing:4px;
+            color:rgba(255,211,107,.92);
+            text-transform:uppercase;
+        }
+        .control-row{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            margin:8px 0;
+            color:var(--text-1);
+            font-size:12px;
+        }
+        .link-box{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            margin-top:6px;
+        }
+        #share-link{
+            flex:1;
+            height:34px;
+            border-radius:10px;
+            border:1px solid rgba(212,175,55,.22);
+            background:rgba(0,0,0,.5);
+            color:var(--text-1);
+            padding:0 10px;
+            font-size:12px;
+        }
+        .btn{
+            appearance:none;
+            border:none;
+            cursor:pointer;
+            height:34px;
+            padding:0 12px;
+            border-radius:10px;
+            font-family:var(--font-title);
+            font-size:11px;
+            letter-spacing:3px;
+            text-transform:uppercase;
+            color:rgba(255,211,107,.95);
+            background:rgba(212,175,55,.08);
+            border:1px solid rgba(212,175,55,.2);
+            transition: transform .18s ease, background .18s ease, border-color .18s ease;
+        }
+        .btn:hover{
+            transform:translateY(-1px);
+            background:rgba(212,175,55,.14);
+            border-color:rgba(255,211,107,.32);
+        }
+        .pill{
+            display:inline-flex;
+            align-items:center;
+            gap:6px;
+            padding:6px 10px;
+            border-radius:999px;
+            border:1px solid rgba(212,175,55,.22);
+            color:rgba(255,211,107,.9);
+            font-size:11px;
+            letter-spacing:1px;
+        }
+        @media (max-width: 980px){
+            .share-grid{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+    <header class="site-nav" role="banner">
+        <div class="site-nav__inner">
+            <a class="brand" href="index.html" aria-label="返回首页">
+                <span class="brand__title">IRON FLOWERS</span>
+                <span class="brand__subtitle">打铁花 · 展陈</span>
+            </a>
+            <nav aria-label="主导航">
+                <ul class="site-nav__links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="guide.html">导览</a></li>
+                    <li><a href="history.html">工艺流程</a></li>
+                    <li><a href="craftsmen.html">匠人铁花树</a></li>
+                    <li><a href="open.html">开放场景</a></li>
+                    <li><a href="share.html" aria-current="page">分享</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: calc(var(--nav-h) + 28px); padding-bottom: 40px;">
+        <section>
+            <h1 class="hero-title">分享与联动</h1>
+            <p class="hero-kicker">生成作品 Seed 与二维码，手机扫码后进入定制互动模式，形成可分享的个人铁花作品。</p>
+        </section>
+
+        <section class="share-shell">
+            <div class="share-grid">
+                <div class="qr-box">
+                    <img id="qr-img" alt="二维码">
+                    <div class="pill" id="qr-status">二维码已生成</div>
+                </div>
+                <div class="share-actions">
+                    <div class="control-card">
+                        <h2>作品设置</h2>
+                        <div class="control-row">
+                            <span>Seed</span>
+                            <input id="seed-input" type="text" value="" style="flex:1; height:30px; border-radius:8px; border:1px solid rgba(212,175,55,.3); background:#0a0a0a; color:#ffd36b; padding:0 8px;">
+                        </div>
+                        <div class="control-row">
+                            <span>色调</span>
+                            <select id="palette" style="flex:1; background:#0a0a0a; color:#ffd36b; border:1px solid rgba(212,175,55,.3); border-radius:8px; height:30px;">
+                                <option value="classic">经典火金</option>
+                                <option value="ember">深橙余烬</option>
+                                <option value="white">白热炽光</option>
+                            </select>
+                        </div>
+                        <div class="control-row">
+                            <span>模式</span>
+                            <select id="mode" style="flex:1; background:#0a0a0a; color:#ffd36b; border:1px solid rgba(212,175,55,.3); border-radius:8px; height:30px;">
+                                <option value="desktop">大屏观赏</option>
+                                <option value="mobile">手机互动</option>
+                            </select>
+                        </div>
+                        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                            <button class="btn" id="regen">随机 Seed</button>
+                            <button class="btn" id="update">更新二维码</button>
+                        </div>
+                    </div>
+                    <div class="control-card">
+                        <h2>分享链接</h2>
+                        <div class="link-box">
+                            <input id="share-link" type="text" readonly>
+                            <button class="btn" id="copy">复制</button>
+                        </div>
+                        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                            <button class="btn" id="open">预览</button>
+                            <button class="btn" id="download">下载二维码</button>
+                        </div>
+                        <p class="hero-kicker" style="margin-top:10px; font-size:12px;">手机扫码进入开放场景；手机模式启用倾斜控制风向。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const qrImg = document.getElementById('qr-img');
+        const seedInput = document.getElementById('seed-input');
+        const paletteEl = document.getElementById('palette');
+        const modeEl = document.getElementById('mode');
+        const shareLink = document.getElementById('share-link');
+        const qrStatus = document.getElementById('qr-status');
+
+        function newSeed(){
+            return Math.random().toString(36).slice(2, 8).toUpperCase();
+        }
+
+        function buildUrl(){
+            const seed = seedInput.value.trim() || newSeed();
+            seedInput.value = seed;
+            const palette = paletteEl.value;
+            const mode = modeEl.value === 'mobile' ? '1' : '0';
+            const url = new URL('open.html', window.location.href);
+            url.searchParams.set('seed', seed);
+            url.searchParams.set('palette', palette);
+            url.searchParams.set('mobile', mode);
+            return url.toString();
+        }
+
+        function updateQR(){
+            const url = buildUrl();
+            shareLink.value = url;
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+            qrStatus.textContent = '二维码已生成';
+        }
+
+        document.getElementById('regen').addEventListener('click', () => {
+            seedInput.value = newSeed();
+            updateQR();
+        });
+        document.getElementById('update').addEventListener('click', updateQR);
+        document.getElementById('copy').addEventListener('click', async () => {
+            try{
+                await navigator.clipboard.writeText(shareLink.value);
+                qrStatus.textContent = '链接已复制';
+            }catch{
+                qrStatus.textContent = '复制失败，请手动复制';
+            }
+        });
+        document.getElementById('open').addEventListener('click', () => {
+            window.open(shareLink.value, '_blank');
+        });
+        document.getElementById('download').addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.href = qrImg.src;
+            link.download = `iron-flower-qr-${seedInput.value || 'seed'}.png`;
+            link.click();
+        });
+
+        seedInput.value = newSeed();
+        updateQR();
+    </script>
+</body>
+</html>
+

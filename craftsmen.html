@@ -1,0 +1,272 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON FLOWERS - 匠人铁花树</title>
+    <link rel="stylesheet" href="site.css">
+    <style>
+        .tree-shell{
+            margin-top:28px;
+            border-radius:20px;
+            border:1px solid rgba(212,175,55,.18);
+            padding:20px;
+            background:
+                radial-gradient(140% 120% at 0% 0%, rgba(255,106,0,.12), transparent 55%),
+                linear-gradient(180deg, rgba(18,18,18,.82), rgba(8,8,8,.65));
+            box-shadow:0 24px 70px rgba(0,0,0,.45);
+        }
+        .tree-grid{
+            display:grid;
+            grid-template-columns:2.2fr 1fr;
+            gap:18px;
+        }
+        .tree-panel{
+            border-radius:16px;
+            border:1px solid rgba(212,175,55,.2);
+            background:rgba(0,0,0,.4);
+            min-height:420px;
+            position:relative;
+            overflow:hidden;
+        }
+        #tree-svg{
+            width:100%;
+            height:100%;
+            display:block;
+        }
+        .info-card{
+            border-radius:14px;
+            border:1px solid rgba(212,175,55,.14);
+            background:rgba(10,10,10,.6);
+            padding:16px;
+        }
+        .info-card h2{
+            margin:0 0 8px 0;
+            font-family:var(--font-title);
+            letter-spacing:4px;
+            font-size:13px;
+            color:rgba(255,211,107,.95);
+            text-transform:uppercase;
+        }
+        .info-meta{
+            font-size:12px;
+            color:var(--text-2);
+            margin-bottom:10px;
+        }
+        .info-desc{
+            font-size:12px;
+            color:var(--text-1);
+            line-height:1.8;
+        }
+        .info-tags{
+            display:flex;
+            flex-wrap:wrap;
+            gap:8px;
+            margin-top:12px;
+        }
+        .tag{
+            padding:4px 8px;
+            border-radius:999px;
+            border:1px solid rgba(212,175,55,.22);
+            color:rgba(255,211,107,.9);
+            font-size:11px;
+        }
+        .legend{
+            margin-top:14px;
+            display:grid;
+            grid-template-columns:repeat(2, 1fr);
+            gap:10px;
+            font-size:12px;
+            color:var(--text-2);
+        }
+        .legend-item{
+            padding:8px 10px;
+            border-radius:10px;
+            border:1px solid rgba(212,175,55,.12);
+            background:rgba(212,175,55,.04);
+        }
+        @media (max-width: 980px){
+            .tree-grid{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+    <header class="site-nav" role="banner">
+        <div class="site-nav__inner">
+            <a class="brand" href="index.html" aria-label="返回首页">
+                <span class="brand__title">IRON FLOWERS</span>
+                <span class="brand__subtitle">打铁花 · 展陈</span>
+            </a>
+            <nav aria-label="主导航">
+                <ul class="site-nav__links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="guide.html">导览</a></li>
+                    <li><a href="history.html">工艺流程</a></li>
+                    <li><a href="craftsmen.html" aria-current="page">匠人铁花树</a></li>
+                    <li><a href="open.html">开放场景</a></li>
+                    <li><a href="share.html">分享</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: calc(var(--nav-h) + 28px); padding-bottom: 40px;">
+        <section>
+            <h1 class="hero-title">匠人铁花树</h1>
+            <p class="hero-kicker">以谱系树与传承关系呈现匠人群像：中心为核心匠人，向外辐射师承与合作节点。</p>
+        </section>
+
+        <section class="tree-shell">
+            <div class="tree-grid">
+                <div class="tree-panel">
+                    <svg id="tree-svg" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div>
+                    <div class="info-card" id="info-card">
+                        <h2 id="info-name">选择一个匠人</h2>
+                        <div class="info-meta" id="info-meta">点击左侧节点查看传承信息</div>
+                        <div class="info-desc" id="info-desc">节点将展示匠人故事、代表作品与地域传承。</div>
+                        <div class="info-tags" id="info-tags"></div>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">核心匠人：中心节点，掌握核心技法</div>
+                        <div class="legend-item">传承徒弟：外圈节点，延续技艺</div>
+                        <div class="legend-item">合作流派：交叉线条，跨地域交流</div>
+                        <div class="legend-item">点击节点可高亮与筛选关系线</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const data = [
+            { id: "master", name: "赵守成", role: "核心匠人", years: "1928-1986", location: "河南 · 确山", works: ["天女散花", "百鸟朝凤"], desc: "擅长控制铁水流速与击打节奏，形成密而不乱的花火结构。" },
+            { id: "a1", name: "周启明", role: "传承徒弟", years: "1954-2012", location: "河南 · 驻马店", works: ["金雨落霞"], desc: "延续传统击打法，强调火雨落点的空间节奏。" },
+            { id: "a2", name: "苏河", role: "传承徒弟", years: "1961-至今", location: "山西 · 晋中", works: ["铁瀑"], desc: "引入鼓点协同，强化爆裂瞬间的舞台感。" },
+            { id: "a3", name: "赵岚", role: "传承徒弟", years: "1968-至今", location: "陕西 · 渭南", works: ["火树银花"], desc: "将本地秦腔节奏融入击打，层次清晰。" },
+            { id: "b1", name: "张远", role: "合作流派", years: "1976-至今", location: "河北 · 张家口", works: ["雪夜花"], desc: "融合北方风场，增加漂移与留白。" },
+            { id: "b2", name: "罗婉", role: "合作流派", years: "1981-至今", location: "浙江 · 绍兴", works: ["兰亭雨"], desc: "强调细密火花与长尾余烬。" }
+        ];
+
+        const links = [
+            ["master", "a1"],
+            ["master", "a2"],
+            ["master", "a3"],
+            ["master", "b1"],
+            ["master", "b2"],
+            ["a2", "b1"]
+        ];
+
+        const svg = document.getElementById('tree-svg');
+        const infoName = document.getElementById('info-name');
+        const infoMeta = document.getElementById('info-meta');
+        const infoDesc = document.getElementById('info-desc');
+        const infoTags = document.getElementById('info-tags');
+
+        const center = { x: 450, y: 260 };
+        const radius = 170;
+
+        const positions = {
+            master: { x: center.x, y: center.y }
+        };
+
+        const outerIds = data.filter(item => item.id !== "master").map(item => item.id);
+        outerIds.forEach((id, index) => {
+            const angle = (Math.PI * 2 / outerIds.length) * index - Math.PI / 2;
+            positions[id] = {
+                x: center.x + Math.cos(angle) * radius,
+                y: center.y + Math.sin(angle) * radius
+            };
+        });
+
+        function createLine(x1, y1, x2, y2, dashed = false){
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", x1);
+            line.setAttribute("y1", y1);
+            line.setAttribute("x2", x2);
+            line.setAttribute("y2", y2);
+            line.setAttribute("stroke", "rgba(212,175,55,0.35)");
+            line.setAttribute("stroke-width", dashed ? "1" : "1.6");
+            if (dashed) line.setAttribute("stroke-dasharray", "6 8");
+            return line;
+        }
+
+        function createNode(node){
+            const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            group.setAttribute("data-id", node.id);
+            group.style.cursor = "pointer";
+
+            const glow = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            glow.setAttribute("cx", positions[node.id].x);
+            glow.setAttribute("cy", positions[node.id].y);
+            glow.setAttribute("r", node.id === "master" ? 28 : 20);
+            glow.setAttribute("fill", node.id === "master" ? "rgba(255,211,107,0.28)" : "rgba(255,166,60,0.22)");
+
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.setAttribute("cx", positions[node.id].x);
+            circle.setAttribute("cy", positions[node.id].y);
+            circle.setAttribute("r", node.id === "master" ? 14 : 10);
+            circle.setAttribute("fill", node.id === "master" ? "rgba(255,211,107,0.9)" : "rgba(212,175,55,0.85)");
+            circle.setAttribute("stroke", "rgba(255,255,255,0.45)");
+            circle.setAttribute("stroke-width", "1");
+
+            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            text.textContent = node.name;
+            text.setAttribute("x", positions[node.id].x);
+            text.setAttribute("y", positions[node.id].y - (node.id === "master" ? 22 : 18));
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("fill", "rgba(255,255,255,0.78)");
+            text.setAttribute("font-size", "12");
+            text.setAttribute("letter-spacing", "2");
+
+            group.appendChild(glow);
+            group.appendChild(circle);
+            group.appendChild(text);
+            return group;
+        }
+
+        function render(){
+            svg.innerHTML = "";
+            links.forEach(link => {
+                const dashed = link[0] !== "master" && link[1] !== "master";
+                svg.appendChild(createLine(
+                    positions[link[0]].x,
+                    positions[link[0]].y,
+                    positions[link[1]].x,
+                    positions[link[1]].y,
+                    dashed
+                ));
+            });
+            data.forEach(node => {
+                svg.appendChild(createNode(node));
+            });
+        }
+
+        function updateInfo(node){
+            infoName.textContent = node.name;
+            infoMeta.textContent = `${node.role} · ${node.years} · ${node.location}`;
+            infoDesc.textContent = node.desc;
+            infoTags.innerHTML = "";
+            node.works.forEach(work => {
+                const tag = document.createElement('span');
+                tag.className = 'tag';
+                tag.textContent = work;
+                infoTags.appendChild(tag);
+            });
+        }
+
+        svg.addEventListener('click', (e) => {
+            const group = e.target.closest('g');
+            if (!group) return;
+            const id = group.getAttribute('data-id');
+            const node = data.find(item => item.id === id);
+            if (node) updateInfo(node);
+        });
+
+        render();
+        updateInfo(data[0]);
+    </script>
+</body>
+</html>
+

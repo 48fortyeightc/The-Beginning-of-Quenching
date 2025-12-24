@@ -1,0 +1,470 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON FLOWERS - 开放场景</title>
+    <link rel="stylesheet" href="site.css">
+    <style>
+        .scene-shell{
+            margin-top:28px;
+            border-radius:20px;
+            border:1px solid rgba(212,175,55,.18);
+            padding:22px;
+            background:
+                radial-gradient(120% 120% at 100% 0%, rgba(255,106,0,.14), transparent 55%),
+                linear-gradient(180deg, rgba(18,18,18,.82), rgba(8,8,8,.65));
+            box-shadow:0 26px 80px rgba(0,0,0,.45);
+        }
+        .scene-grid{
+            display:grid;
+            grid-template-columns:2.2fr 1fr;
+            gap:18px;
+        }
+        .scene-panel{
+            position:relative;
+            border-radius:16px;
+            border:1px solid rgba(212,175,55,.22);
+            overflow:hidden;
+            min-height:420px;
+            background:linear-gradient(180deg, rgba(0,0,0,.65), rgba(0,0,0,.9));
+        }
+        #forge-canvas{
+            width:100%;
+            height:100%;
+            display:block;
+            background:transparent;
+        }
+        .scene-overlay{
+            position:absolute;
+            inset:0;
+            pointer-events:none;
+        }
+        .scene-label{
+            position:absolute;
+            left:18px;
+            top:16px;
+            font-family:var(--font-title);
+            font-size:11px;
+            letter-spacing:4px;
+            color:rgba(255,211,107,.8);
+            text-transform:uppercase;
+        }
+        .scene-hint{
+            position:absolute;
+            left:18px;
+            bottom:14px;
+            color:rgba(255,255,255,.55);
+            font-size:12px;
+            letter-spacing:1px;
+        }
+        .controls{
+            display:flex;
+            flex-direction:column;
+            gap:12px;
+        }
+        .control-card{
+            border-radius:14px;
+            border:1px solid rgba(212,175,55,.14);
+            background:rgba(10,10,10,.65);
+            padding:14px;
+        }
+        .control-card h2{
+            margin:0 0 10px 0;
+            font-family:var(--font-title);
+            font-size:12px;
+            letter-spacing:4px;
+            color:rgba(255,211,107,.92);
+            text-transform:uppercase;
+        }
+        .control-row{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:10px;
+            margin:8px 0;
+            color:var(--text-1);
+            font-size:12px;
+        }
+        .control-row input[type="range"]{
+            flex:1;
+        }
+        .pill{
+            display:inline-flex;
+            align-items:center;
+            gap:6px;
+            padding:6px 10px;
+            border-radius:999px;
+            border:1px solid rgba(212,175,55,.22);
+            color:rgba(255,211,107,.9);
+            font-size:11px;
+            letter-spacing:1px;
+        }
+        .btn-row{
+            display:flex;
+            gap:8px;
+            flex-wrap:wrap;
+            margin-top:10px;
+        }
+        .btn{
+            appearance:none;
+            border:none;
+            cursor:pointer;
+            height:36px;
+            padding:0 14px;
+            border-radius:12px;
+            font-family:var(--font-title);
+            font-size:11px;
+            letter-spacing:3px;
+            text-transform:uppercase;
+            color:rgba(255,211,107,.95);
+            background:rgba(212,175,55,.08);
+            border:1px solid rgba(212,175,55,.2);
+            transition: transform .18s ease, background .18s ease, border-color .18s ease;
+        }
+        .btn:hover{
+            transform:translateY(-1px);
+            background:rgba(212,175,55,.14);
+            border-color:rgba(255,211,107,.32);
+        }
+        .seed-box{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:8px;
+            margin-top:8px;
+            padding:8px 10px;
+            border-radius:10px;
+            background:rgba(0,0,0,.45);
+            border:1px dashed rgba(212,175,55,.25);
+            font-size:12px;
+            color:var(--text-1);
+        }
+        .seed-box span{
+            font-family:var(--font-title);
+            letter-spacing:2px;
+        }
+        .mobile-note{
+            display:none;
+            margin-top:12px;
+            padding:10px 12px;
+            border-radius:12px;
+            border:1px solid rgba(212,175,55,.2);
+            background:rgba(10,10,10,.6);
+            color:var(--text-1);
+            font-size:12px;
+            line-height:1.6;
+        }
+        .mobile-mode .mobile-note{
+            display:block;
+        }
+        @media (max-width: 980px){
+            .scene-grid{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+    <header class="site-nav" role="banner">
+        <div class="site-nav__inner">
+            <a class="brand" href="index.html" aria-label="返回首页">
+                <span class="brand__title">IRON FLOWERS</span>
+                <span class="brand__subtitle">打铁花 · 展陈</span>
+            </a>
+            <nav aria-label="主导航">
+                <ul class="site-nav__links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="guide.html">导览</a></li>
+                    <li><a href="history.html">工艺流程</a></li>
+                    <li><a href="craftsmen.html">匠人铁花树</a></li>
+                    <li><a href="open.html" aria-current="page">开放场景</a></li>
+                    <li><a href="share.html">分享</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: calc(var(--nav-h) + 28px); padding-bottom: 40px;">
+        <section>
+            <h1 class="hero-title">开放场景</h1>
+            <p class="hero-kicker">模拟击打与喷洒节奏，生成属于你的铁花签名。点击或拖动即可击打；按住更久将产生更密集的火花。</p>
+        </section>
+
+        <section class="scene-shell">
+            <div class="scene-grid">
+                <div class="scene-panel" id="scene-panel">
+                    <canvas id="forge-canvas"></canvas>
+                    <div class="scene-overlay">
+                        <div class="scene-label">FORGE SIMULATION</div>
+                        <div class="scene-hint" id="scene-hint">拖动或点击进行击打</div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <div class="control-card">
+                        <h2>现场控制</h2>
+                        <div class="control-row">
+                            <span>密度</span>
+                            <input type="range" id="density" min="8" max="45" value="24">
+                        </div>
+                        <div class="control-row">
+                            <span>火势</span>
+                            <input type="range" id="power" min="6" max="24" value="14">
+                        </div>
+                        <div class="control-row">
+                            <span>色调</span>
+                            <select id="palette" style="flex:1; background:#0a0a0a; color:#ffd36b; border:1px solid rgba(212,175,55,.3); border-radius:8px; height:30px;">
+                                <option value="classic">经典火金</option>
+                                <option value="ember">深橙余烬</option>
+                                <option value="white">白热炽光</option>
+                            </select>
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn" id="burst">爆裂</button>
+                            <button class="btn" id="clear">清空</button>
+                            <button class="btn" id="save">保存海报</button>
+                        </div>
+                        <div class="seed-box">作品 Seed：<span id="seed-text">----</span></div>
+                    </div>
+                    <div class="control-card">
+                        <h2>联动模式</h2>
+                        <div class="pill">手机扫码后进入“移动交互模式”</div>
+                        <p class="hero-kicker" style="margin:10px 0 0 0; font-size:12px;">移动端将以倾斜与晃动驱动火花方向，适合展陈现场互动。</p>
+                        <div class="mobile-note" id="mobile-note">
+                            手机互动已开启：允许设备方向权限后，倾斜手机控制火花的风向。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('forge-canvas');
+        const ctx = canvas.getContext('2d');
+        const densityEl = document.getElementById('density');
+        const powerEl = document.getElementById('power');
+        const paletteEl = document.getElementById('palette');
+        const seedText = document.getElementById('seed-text');
+        const hint = document.getElementById('scene-hint');
+        const mobileNote = document.getElementById('mobile-note');
+        const panel = document.getElementById('scene-panel');
+
+        let width = 0;
+        let height = 0;
+        let particles = [];
+        let isDown = false;
+        let lastPointer = null;
+        let windX = 0;
+        let windY = 0;
+
+        const palettes = {
+            classic: { hot: [52, 100, 70], mid: [38, 100, 55], cool: [18, 100, 35] },
+            ember: { hot: [28, 100, 65], mid: [18, 100, 50], cool: [8, 100, 32] },
+            white: { hot: [48, 30, 95], mid: [36, 80, 80], cool: [20, 100, 45] }
+        };
+
+        function resizeCanvas(){
+            const rect = panel.getBoundingClientRect();
+            width = canvas.width = Math.max(300, rect.width);
+            height = canvas.height = Math.max(320, rect.height);
+        }
+
+        function mulberry32(seed){
+            let t = seed + 0x6D2B79F5;
+            return function(){
+                t = Math.imul(t ^ t >>> 15, t | 1);
+                t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+
+        function stringToSeed(str){
+            let h = 2166136261 >>> 0;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return h >>> 0;
+        }
+
+        function newSeed(){
+            const seed = Math.random().toString(36).slice(2, 8).toUpperCase();
+            seedText.textContent = seed;
+            return seed;
+        }
+
+        function getColor(life, palette){
+            if (life > 0.7) return palette.hot;
+            if (life > 0.35) return palette.mid;
+            return palette.cool;
+        }
+
+        class Spark{
+            constructor(x, y, vx, vy, size, life, palette){
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.size = size;
+                this.life = life;
+                this.decay = 0.008 + Math.random() * 0.01;
+                this.palette = palette;
+            }
+            update(){
+                this.vx *= 0.96;
+                this.vy *= 0.96;
+                this.vx += windX * 0.04;
+                this.vy += 0.12 + windY * 0.02;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= this.decay;
+            }
+            draw(){
+                if (this.life <= 0) return;
+                const [h, s, l] = getColor(this.life, this.palette);
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x - this.vx * 2.2, this.y - this.vy * 2.2);
+                ctx.strokeStyle = `hsla(${h}, ${s}%, ${l}%, ${this.life})`;
+                ctx.lineWidth = this.size;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
+        }
+
+        function emitBurst(x, y, power, density, palette){
+            for (let i = 0; i < density; i++) {
+                const angle = (Math.random() * Math.PI * 0.7) - Math.PI * 0.85;
+                const speed = Math.random() * power + power * 0.3;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                particles.push(new Spark(x, y, vx, vy, Math.random() * 1.8 + 0.6, 1, palette));
+            }
+        }
+
+        function emitTrail(x, y, power, palette){
+            const angle = (Math.random() * Math.PI * 0.8) - Math.PI * 0.9;
+            const speed = Math.random() * (power * 0.7) + 2;
+            const vx = Math.cos(angle) * speed;
+            const vy = Math.sin(angle) * speed;
+            particles.push(new Spark(x, y, vx, vy, Math.random() * 1.2 + 0.4, 0.8, palette));
+        }
+
+        function animate(){
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.fillRect(0, 0, width, height);
+
+            const glow = ctx.createRadialGradient(width * 0.2, height * 0.9, 10, width * 0.2, height * 0.9, 220);
+            glow.addColorStop(0, 'rgba(255,140,30,0.18)');
+            glow.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, width, height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.life <= 0 || p.y > height + 50 || p.x < -50 || p.x > width + 50) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function setPointer(e){
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function applyMobileMode(){
+            const params = new URLSearchParams(window.location.search);
+            const mobile = params.get('mobile');
+            if (mobile === '1') {
+                document.body.classList.add('mobile-mode');
+                hint.textContent = '倾斜手机控制风向，点击屏幕点燃火花';
+                mobileNote.style.display = 'block';
+                if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    document.body.addEventListener('click', () => {
+                        DeviceOrientationEvent.requestPermission().then(res => {
+                            if (res === 'granted') {
+                                window.addEventListener('deviceorientation', handleTilt);
+                            }
+                        }).catch(() => {});
+                    }, { once: true });
+                } else {
+                    window.addEventListener('deviceorientation', handleTilt);
+                }
+            }
+        }
+
+        function handleTilt(e){
+            windX = (e.gamma || 0) * 0.03;
+            windY = (e.beta || 0) * 0.01;
+        }
+
+        function initSeed(){
+            const params = new URLSearchParams(window.location.search);
+            const seed = params.get('seed') || newSeed();
+            seedText.textContent = seed;
+            return seed;
+        }
+
+        function initPalette(seed){
+            const params = new URLSearchParams(window.location.search);
+            const explicit = params.get('palette');
+            if (explicit && palettes[explicit]) {
+                paletteEl.value = explicit;
+                return;
+            }
+            const rng = mulberry32(stringToSeed(seed));
+            const keys = Object.keys(palettes);
+            const key = keys[Math.floor(rng() * keys.length)];
+            paletteEl.value = key;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            isDown = true;
+            lastPointer = setPointer(e);
+            const palette = palettes[paletteEl.value];
+            emitBurst(lastPointer.x, lastPointer.y, Number(powerEl.value), Number(densityEl.value), palette);
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isDown) return;
+            const pos = setPointer(e);
+            const palette = palettes[paletteEl.value];
+            emitTrail(pos.x, pos.y, Number(powerEl.value), palette);
+            lastPointer = pos;
+        });
+        window.addEventListener('pointerup', () => {
+            isDown = false;
+            lastPointer = null;
+        });
+
+        document.getElementById('burst').addEventListener('click', () => {
+            const palette = palettes[paletteEl.value];
+            emitBurst(width * 0.4, height * 0.75, Number(powerEl.value) + 6, Number(densityEl.value) + 10, palette);
+        });
+        document.getElementById('clear').addEventListener('click', () => {
+            particles = [];
+            ctx.clearRect(0, 0, width, height);
+        });
+        document.getElementById('save').addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = `iron-flower-${seedText.textContent}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        resizeCanvas();
+        const seed = initSeed();
+        initPalette(seed);
+        applyMobileMode();
+        animate();
+    </script>
+</body>
+</html>
+

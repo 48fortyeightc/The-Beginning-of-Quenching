@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON FLOWERS - 工艺流程</title>
+    <link rel="stylesheet" href="site.css">
+    <style>
+        .process-shell{
+            margin-top:28px;
+            border-radius:20px;
+            border:1px solid rgba(212,175,55,.18);
+            padding:22px;
+            background:
+                radial-gradient(140% 120% at 100% 0%, rgba(255,106,0,.12), transparent 55%),
+                linear-gradient(180deg, rgba(18,18,18,.82), rgba(8,8,8,.65));
+            box-shadow:0 24px 70px rgba(0,0,0,.45);
+        }
+        .process-grid{
+            display:grid;
+            grid-template-columns:repeat(12, 1fr);
+            gap:14px;
+        }
+        .step{
+            grid-column:span 4;
+            border-radius:16px;
+            border:1px solid rgba(212,175,55,.14);
+            background:rgba(10,10,10,.6);
+            padding:16px;
+        }
+        .step h2{
+            margin:0 0 8px 0;
+            font-family:var(--font-title);
+            font-size:12px;
+            letter-spacing:4px;
+            color:rgba(255,211,107,.95);
+            text-transform:uppercase;
+        }
+        .step p{
+            margin:0;
+            color:var(--text-1);
+            font-size:12px;
+            line-height:1.8;
+        }
+        .step .meta{
+            margin-top:10px;
+            font-size:11px;
+            color:var(--text-2);
+        }
+        @media (max-width: 980px){
+            .step{grid-column:span 6}
+        }
+        @media (max-width: 640px){
+            .step{grid-column:span 12}
+        }
+    </style>
+</head>
+<body>
+    <header class="site-nav" role="banner">
+        <div class="site-nav__inner">
+            <a class="brand" href="index.html" aria-label="返回首页">
+                <span class="brand__title">IRON FLOWERS</span>
+                <span class="brand__subtitle">打铁花 · 展陈</span>
+            </a>
+            <nav aria-label="主导航">
+                <ul class="site-nav__links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="guide.html">导览</a></li>
+                    <li><a href="history.html" aria-current="page">工艺流程</a></li>
+                    <li><a href="craftsmen.html">匠人铁花树</a></li>
+                    <li><a href="open.html">开放场景</a></li>
+                    <li><a href="share.html">分享</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: calc(var(--nav-h) + 28px); padding-bottom: 40px;">
+        <section>
+            <h1 class="hero-title">工艺流程</h1>
+            <p class="hero-kicker">从备料、熔铁到击打成花，逐步还原打铁花的真实工序与现场节奏。</p>
+        </section>
+
+        <section class="process-shell">
+            <div class="process-grid">
+                <div class="step">
+                    <h2>备料</h2>
+                    <p>准备铁块与熔炉，确保铁水纯度与黏度适配击打需求。</p>
+                    <div class="meta">器具：炉、坩埚、风箱</div>
+                </div>
+                <div class="step">
+                    <h2>起炉</h2>
+                    <p>持续升温至铁水呈炽热液态，控制火候形成稳定流速。</p>
+                    <div class="meta">温度：约 1600℃</div>
+                </div>
+                <div class="step">
+                    <h2>取铁水</h2>
+                    <p>匠人以勺舀起铁水，节奏与力度决定花火密度。</p>
+                    <div class="meta">动作：稳、准、连续</div>
+                </div>
+                <div class="step">
+                    <h2>击打</h2>
+                    <p>铁水击打于湿润砖墙或铁板，瞬间爆裂形成火花伞。</p>
+                    <div class="meta">要点：击打角度</div>
+                </div>
+                <div class="step">
+                    <h2>控场</h2>
+                    <p>调整节奏与风向，形成“火雨”与“火瀑”的层次。</p>
+                    <div class="meta">协作：鼓点与口令</div>
+                </div>
+                <div class="step">
+                    <h2>收束</h2>
+                    <p>逐步降低强度，保留余烬与烟雾层，完成仪式感收尾。</p>
+                    <div class="meta">尾声：余火与回响</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
